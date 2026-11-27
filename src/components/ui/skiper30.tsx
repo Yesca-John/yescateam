@@ -106,7 +106,7 @@ const About = () => {
               shaped thousands of youth into strong Christian leaders.
             </p>
             <p className="relative text-base md:text-lg lg:text-xl text-white/95 leading-relaxed drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
-              For 30 years, we&apos;ve created a space where youth can grow spiritually,
+              Since 1994, we&apos;ve created a space where youth can grow spiritually,
               build lasting friendships, and discover their purpose in Christ. Our mission
               is to equip the next generation with biblical truth, authentic faith, and
               a passion for serving God.

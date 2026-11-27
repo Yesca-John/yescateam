@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { YC27_CAMP } from "@/lib/camps/yc27";
 import { Geist, Geist_Mono, Pacifico } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/providers/ThemeProvider";
@@ -21,52 +22,22 @@ const pacifico = Pacifico({
   weight: "400",
 });
 
+const siteTitle = `YESCA Youth Camp 2027 – ${YC27_CAMP.theme}`;
+const siteDescription = `Join YESCA Youth Camp 2027, ${YC27_CAMP.dateLabel}, at ${YC27_CAMP.venue}, ${YC27_CAMP.location}. Theme: ${YC27_CAMP.theme} ${YC27_CAMP.themeTelugu}`;
+
 export const metadata: Metadata = {
-  title: "YESCA Team – Youth Evangelical Soldiers of Christian Assemblies",
-  description:
-    "YESCA Team (Youth Evangelical Soldiers of Christian Assemblies) – empowering youth in faith and purity since 1994. Join us for Youth Camp 2025 (YC25) and experience 30 years of God’s faithfulness.",
-  keywords: [
-    "YESCA Team",
-    "Youth Evangelical Soldiers",
-    "Christian Assemblies",
-    "Youth Camp 2025",
-    "YC25",
-    "Christian Youth Ministry India",
-    "Bible Youth Camp",
-    "Youth Retreat",
-  ],
-  authors: [{ name: "YESCA Team" }],
+  metadataBase: new URL('https://www.yescateam.com'),
+  title: siteTitle,
+  description: siteDescription,
+  keywords: ['YESCA Team', 'Youth Evangelistic Soldiers of Christian Assemblies', 'Youth Camp 2027', 'YC27', 'In His Footsteps', 'Christian Youth Camp', 'Kurnool'],
+  authors: [{ name: 'YESCA Team' }],
   openGraph: {
-    title: "YESCA Team – Youth Evangelical Soldiers of Christian Assemblies",
-    description:
-      "YESCA Team has been serving Christian youth since 1994 through camps, retreats, and discipleship. Discover Youth Camp 2025 (YC25) celebrating 30 years of ministry.",
-    url: "https://www.yescateam.com",
-    siteName: "YESCA Team",
-    images: [
-      {
-        url: "https://www.yescateam.com/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "YESCA Youth Camp 2025 – 30 Years of Ministry",
-      },
-    ],
-    locale: "en_IN",
-    type: "website",
+    title: siteTitle, description: siteDescription, url: 'https://www.yescateam.com', siteName: 'YESCA Team',
+    images: [{ url: '/images/logo.png', alt: 'YESCA Team logo' }], locale: 'en_IN', type: 'website',
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "YESCA Team – Youth Evangelical Soldiers of Christian Assemblies",
-    description:
-      "YESCA Team has empowered youth for Christ since 1994. Join us for Youth Camp 2025 (YC25) celebrating 30 years of ministry.",
-    images: ["https://www.yescateam.com/og-image.jpg"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-  alternates: {
-    canonical: "https://www.yescateam.com",
-  },
+  twitter: { card: 'summary', title: siteTitle, description: siteDescription, images: ['/images/logo.png'] },
+  robots: { index: true, follow: true },
+  alternates: { canonical: 'https://www.yescateam.com' },
 };
 
 export default function RootLayout({

@@ -1,4 +1,5 @@
 import React from 'react';
+import { YC27_CAMP } from '@/lib/camps/yc27';
 import Link from "next/link";
 
 const Footer = () => {
@@ -9,9 +10,9 @@ const Footer = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                     {/* About Section */}
                     <div>
-                        <h4 className="text-xl font-bold mb-4 text-[#FFD700]">About Youth Camp 2026</h4>
+                        <h4 className="text-xl font-bold mb-4 text-[#FFD700]">About {YC27_CAMP.title}</h4>
                         <p className="text-xl leading-relaxed">
-                            Join us for <span className="font-semibold text-[#FFD700]">Youth Camp 2026</span>, a camp filled with worship, activities, and unforgettable memories.
+                            Join us for <span className="font-semibold text-[#FFD700]">{YC27_CAMP.title}</span>, a camp filled with worship, activities, and unforgettable memories.
                         </p>
                     </div>
 
@@ -21,15 +22,15 @@ const Footer = () => {
                         <ul className="space-y-3">
                             <li>YOUTH EVANGELICAL SOLDIERS OF CHRISTIAN ASSEMBLIES</li>
                             <li className="text-lg">
-                                <strong>Address:</strong> Nandikotkur, Kurnool District, <br/>Andhra Pradesh - 518401
+                                <strong>Address:</strong> {YC27_CAMP.contact.address}
                             </li>
                             <li className="text-lg">
-                                <strong>Phone:</strong> <a href="tel:+919177898146" className="text-[#FFD700] hover:underline">+91 91778 98146, 89850 32133</a>
+                                <strong>Phone:</strong> <a href={`tel:${YC27_CAMP.contact.phones[0]}`} className="text-[#FFD700] hover:underline">{YC27_CAMP.contact.phoneLabels[0]}</a>, <a href={`tel:${YC27_CAMP.contact.phones[1]}`} className="text-[#FFD700] hover:underline">{YC27_CAMP.contact.phoneLabels[1]}</a>
                             </li>
                             <li className="text-lg">
                                 <strong>Email:</strong>{" "}
-                                <Link href="mailto:info@yescateam.com" className="text-[#FFD700] hover:underline">
-                                    info@yescateam.com
+                                <Link href={`mailto:${YC27_CAMP.contact.email}`} className="text-[#FFD700] hover:underline">
+                                    {YC27_CAMP.contact.email}
                                 </Link>
                             </li>
                         </ul>
@@ -45,7 +46,7 @@ const Footer = () => {
                                 </Link>
                             </li>
                             <li>
-                                <Link href="/pricing" className="text-[#FFD700] hover:text-[#FFA500] transition-colors duration-200">
+                                <Link href="/home#registration-section" className="text-[#FFD700] hover:text-[#FFA500] transition-colors duration-200">
                                     Registration Pricing
                                 </Link>
                             </li>
@@ -71,7 +72,7 @@ const Footer = () => {
                 {/* Divider and Bottom Section */}
                 <div className="mt-10 border-t border-[#E67E3A] pt-6 text-center">
                     <p className="text-sm">
-                        &copy; 2025 Yesca Team. All Rights Reserved.
+                        &copy; {YC27_CAMP.year} Yesca Team. All Rights Reserved.
                     </p>
                 </div>
             </div>

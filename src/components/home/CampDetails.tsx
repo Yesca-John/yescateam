@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { YC27_CAMP } from "@/lib/camps/yc27";
 import { motion } from "framer-motion";
 import { Calendar, MapPin, BookOpen } from "lucide-react";
 
@@ -41,8 +42,8 @@ export default function CampDetails() {
                 icon={<Calendar className="w-8 h-8 text-[#B8282D]" />}
                 title="Dates"
                 titleTelugu="తేదీలు"
-                content="Jan 12 - 15, 2026"
-                subContent="Monday - Thursday"
+                content={YC27_CAMP.shortDateLabel}
+                subContent={YC27_CAMP.dayLabel}
                 delay={0}
             />
 
@@ -51,18 +52,18 @@ export default function CampDetails() {
                 icon={<MapPin className="w-8 h-8 text-[#B8282D]" />}
                 title="Location"
                 titleTelugu="స్థలం"
-                content="Raj Pushpa Function Hall"
-                subContent="Kurnool, Andhra Pradesh"
+                content={YC27_CAMP.venue}
+                subContent={YC27_CAMP.location}
                 delay={0.1}
             />
 
             {/* Quiz Card */}
             <DetailCard 
                 icon={<BookOpen className="w-8 h-8 text-[#B8282D]" />}
-                title="Quiz Topic"
-                titleTelugu="క్విజ్ అంశం"
-                content="Gospel of John"
-                subContent="యోహాను సువార్త"
+                title="Theme"
+                titleTelugu="ప్రధాన అంశం"
+                content={YC27_CAMP.theme}
+                subContent={YC27_CAMP.themeTelugu}
                 delay={0.2}
             />
         </div>

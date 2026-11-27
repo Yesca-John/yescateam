@@ -1,44 +1,13 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
+import { YC27_CAMP } from "@/lib/camps/yc27";
+import { useCampCountdown } from "@/hooks/useCampCountdown";
 import { motion } from "framer-motion";
-import { Calendar, Clock, MapPin } from "lucide-react";
-
-interface TimeLeft {
-  days: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
-}
+import { Calendar, MapPin } from "lucide-react";
 
 export default function CampCountdown() {
-  const [timeLeft, setTimeLeft] = useState<TimeLeft>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-
-  useEffect(() => {
-    // Target: Jan 12, 2026, 7:30 PM
-    const targetDate = new Date("2026-01-12T19:30:00");
-
-    const calculateTimeLeft = () => {
-      const now = new Date();
-      const difference = targetDate.getTime() - now.getTime();
-
-      if (difference > 0) {
-        setTimeLeft({
-          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-          hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-          minutes: Math.floor((difference / 1000 / 60) % 60),
-          seconds: Math.floor((difference / 1000) % 60),
-        });
-      } else {
-        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-      }
-    };
-
-    const timer = setInterval(calculateTimeLeft, 1000);
-    calculateTimeLeft();
-
-    return () => clearInterval(timer);
-  }, []);
+  const timeLeft = useCampCountdown();
 
   return (
     <section className="relative w-full py-12 overflow-hidden bg-[#B8282D] text-white hidden md:block">
@@ -113,7 +82,7 @@ export default function CampCountdown() {
                     </div>
                     <div>
                         <p className="text-xs font-bold uppercase tracking-widest opacity-80 mb-0.5">Dates</p>
-                        <p className="text-xl md:text-3xl font-[DIN_Pro] font-bold leading-none">Jan 12 - 15, 2026</p>
+                        <p className="text-xl md:text-3xl font-[DIN_Pro] font-bold leading-none">{YC27_CAMP.shortDateLabel}</p>
                     </div>
                 </div>
 
@@ -127,8 +96,8 @@ export default function CampCountdown() {
                     </div>
                     <div>
                         <p className="text-xs font-bold uppercase tracking-widest opacity-80 mb-0.5">Location</p>
-                        <p className="text-xl md:text-3xl font-[DIN_Pro] font-bold leading-none">Raj Pushpa Function Hall</p>
-                        <p className="text-xs opacity-90 mt-0.5 font-medium">Kurnool, AP</p>
+                        <p className="text-xl md:text-3xl font-[DIN_Pro] font-bold leading-none">{YC27_CAMP.venue}</p>
+                        <p className="text-xs opacity-90 mt-0.5 font-medium">{YC27_CAMP.location}</p>
                     </div>
                 </div>
             </motion.div>
