@@ -230,11 +230,25 @@ export function PriceSelector({
               <span
                 className="absolute text-primary font-medium -translate-x-1/2"
                 style={{ left: `${config.midPercent}%` }}
+                aria-label={`₹${config.midPoint.toLocaleString('en-IN')}`}
               >
-                ₹{config.midPoint.toLocaleString('en-IN')}
+                <span aria-hidden className="sm:hidden">
+                  ₹10k
+                </span>
+                <span aria-hidden className="hidden sm:inline">
+                  ₹{config.midPoint.toLocaleString('en-IN')}
+                </span>
               </span>
-              <span className="absolute right-0">
-                ₹{config.max.toLocaleString('en-IN')}
+              <span
+                className="absolute right-0"
+                aria-label={`₹${config.max.toLocaleString('en-IN')}`}
+              >
+                <span aria-hidden className="sm:hidden">
+                  ₹1L
+                </span>
+                <span aria-hidden className="hidden sm:inline">
+                  ₹{config.max.toLocaleString('en-IN')}
+                </span>
               </span>
             </div>
           </div>
