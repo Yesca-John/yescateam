@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react'
+import { YC27_CAMP } from '@/lib/camps/yc27'
 import Image from 'next/image'
 import Link from 'next/link'
 import Carousel3D from './Carousel3D'
@@ -43,6 +44,11 @@ const Hero = () => {
   Youth in Christ
           </h1>
 
+          <div className="mb-6 text-white">
+            <p className="text-sm font-bold uppercase tracking-[0.2em]">{YC27_CAMP.id} · {YC27_CAMP.shortDateLabel}</p>
+            <p className="mt-2 text-xl font-semibold md:text-2xl">{YC27_CAMP.theme}</p>
+            <p lang="te" className="mt-1 text-lg text-yellow-100">{YC27_CAMP.themeTelugu}</p>
+          </div>
           {/* Action Buttons */}
           <div className="flex gap-4 mb-8 md:mb-10 lg:mb-12">
             <Link href="/signin">
@@ -73,7 +79,7 @@ const Hero = () => {
           {/* Bottom Text */}
           <div className="mt- text-center">
             <h2 className="text-xl font-bold text-foreground mb-1 uppercase tracking-wide drop-shadow-[0_2px_8px_rgba(0,0,0,0.3)] font-[DIN_Pro_Bold,DIN_Pro,Arial,sans-serif] md:text-2xl md:mb-1 lg:text-2xl lg:mb-0">
-              30 YEARS OF BUILDING
+              BUILDING SINCE 1994
             </h2>
             <h3 className="text-xl font-bold text-foreground m-0 uppercase tracking-wide drop-shadow-[0_2px_8px_rgba(0,0,0,0.3)] font-[DIN_Pro_Bold,DIN_Pro,Arial,sans-serif] md:text-2xl lg:text-2xl">
               YOUTH IN FAITH AND CHRISTIANITY

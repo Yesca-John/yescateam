@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { YC27_CAMP } from "@/lib/camps/yc27";
 import Link from "next/link";
 import { motion } from "framer-motion";
 
@@ -8,9 +9,9 @@ const plans = [
   {
     name: "Normal Registration",
     nameTelugu: "ఒక్కరి రిజిస్ట్రేషన్ ఫీజ్",
-    price: "300",
-    description: "Click the button below",
-    descriptionTelugu: "ఈ క్రింది బటన్ క్లిక్ చేయండి",
+    price: String(YC27_CAMP.registration.categories.normal.minimum),
+    description: "Minimum contribution",
+    descriptionTelugu: "మీరు కావాలనుకుంటే మరింత సహకరించవచ్చు",
     buttonGradient: "from-[#C84037] to-[#E67E3A]", // Red to Orange
     borderColor: "border-[#FFD700]",
     delay: 0,
@@ -20,9 +21,9 @@ const plans = [
   {
     name: "Faithbox Registration",
     nameTelugu: "ఫెయిత్ బాక్స్ కలిగిన వారి రిజిస్ట్రేషన్ ఫీజ్",
-    price: "50",
-    description: "Click the button below",
-    descriptionTelugu: "ఈ క్రింది బటన్ క్లిక్ చేయండి",
+    price: String(YC27_CAMP.registration.categories.faithbox.minimum),
+    description: "Minimum contribution",
+    descriptionTelugu: "మీరు కావాలనుకుంటే మరింత సహకరించవచ్చు",
     buttonGradient: "from-[#E67E3A] to-[#F5A623]", // Orange to Yellow
     borderColor: "border-[#FFD700]",
     delay: 0.1,
@@ -32,9 +33,9 @@ const plans = [
   {
     name: "Kids Registration",
     nameTelugu: "కిడ్స్ రిజిస్ట్రేషన్ ఫీజ్",
-    price: "100",
-    description: "Coming Soon",
-    descriptionTelugu: "త్వరలో వస్తుంది",
+    price: String(YC27_CAMP.registration.categories.kids.minimum),
+    description: "Under 15, including infants",
+    descriptionTelugu: "ఆన్‌లైన్ రిజిస్ట్రేషన్ అందుబాటులో లేదు",
     buttonGradient: "from-[#F5A623] to-[#FFA500]", // Yellow to Gold
     borderColor: "border-[#FFD700]",
     delay: 0.2,
@@ -43,7 +44,7 @@ const plans = [
   },
 ];
 
-export default function RegistrationSection() {
+export default function RegistrationSection({ checkoutOpen = false }: { checkoutOpen?: boolean }) {
   return (
     <section id="registration-section" className="relative w-full py-20 bg-gradient-to-b from-[#8B1A1A] to-[#C84037] overflow-hidden">
        {/* Background Pattern - Premium Dark Gradient with Noise */}
@@ -70,10 +71,10 @@ export default function RegistrationSection() {
             className="text-center mb-12"
         >
             <span className="text-[#FFD700] font-[DIN_Pro] tracking-[0.2em] text-xs font-bold uppercase mb-2 block">
-                Join The Event
+                Join YC27
             </span>
             <h2 className="text-4xl md:text-6xl font-black text-white font-[DIN_Pro] uppercase tracking-tight drop-shadow-2xl mb-4">
-                Register Now
+                YC27 Registration
             </h2>
             <div className="flex items-center justify-center gap-2 opacity-50">
                 <div className="h-px w-12 bg-gradient-to-r from-transparent to-[#FFD700]"></div>
@@ -82,9 +83,10 @@ export default function RegistrationSection() {
             </div>
         </motion.div>
 
+        {!checkoutOpen && <p className="mx-auto mb-8 max-w-2xl text-center text-sm leading-6 text-white/90">Registrations open soon. Explore the form and choose your category. Payment is required to confirm your place.</p>}
         <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
             {plans.map((plan, index) => (
-                <PricingCard key={index} plan={plan} />
+                <PricingCard key={index} plan={plan} checkoutOpen={checkoutOpen} />
             ))}
         </div>
       </div>
@@ -105,7 +107,7 @@ interface Plan {
   active: boolean;
 }
 
-function PricingCard({ plan }: { plan: Plan }) {
+function PricingCard({ plan, checkoutOpen }: { plan: Plan; checkoutOpen: boolean }) {
     const ButtonContent = (
         <div 
             className={`
@@ -119,7 +121,7 @@ function PricingCard({ plan }: { plan: Plan }) {
                 }
             `}
         >
-            {plan.active ? 'Register Now' : 'Coming Soon'}
+            {plan.active ? (checkoutOpen ? 'Register Now' : 'View Registration') : 'Not available online'}
         </div>
     );
 

@@ -2,7 +2,7 @@
 // SuperAdmin can create, view, edit, and delete admin/frontdesk users
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import {
@@ -46,7 +46,7 @@ interface User {
 type RoleType = 'admin' | 'front_desk';
 
 export default function AdminUsersPage() {
-  const { isSuperAdmin, loading: authLoading } = useAuth();
+  const { user: authUser, isSuperAdmin, loading: authLoading } = useAuth();
   const router = useRouter();
   
   const [users, setUsers] = useState<User[]>([]);
@@ -78,14 +78,16 @@ export default function AdminUsersPage() {
     }
   }, [authLoading, isSuperAdmin, router]);
 
-  // Fetch users
-  useEffect(() => {
-    fetchUsers();
-  }, []);
+  const staffFetch = useCallback(async (path: string, init?: RequestInit) => {
+    if (!authUser) throw new Error('Please sign in to continue.');
+    const headers = new Headers(init?.headers);
+    headers.set('Authorization', `Bearer ${await authUser.getIdToken()}`);
+    return fetch(path, { ...init, headers });
+  }, [authUser]);
 
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
-      const response = await fetch('/api/admin/users');
+      const response = await staffFetch('/api/admin/users');
       const data = await response.json();
       
       if (data.success) {
@@ -96,7 +98,11 @@ export default function AdminUsersPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [staffFetch]);
+
+  useEffect(() => {
+    if (!authLoading && isSuperAdmin) void fetchUsers();
+  }, [authLoading, isSuperAdmin, fetchUsers]);
 
   // Filter users by search
   const filteredUsers = users.filter(user => 
@@ -113,7 +119,7 @@ export default function AdminUsersPage() {
     setCreateSuccess(false);
 
     try {
-      const response = await fetch('/api/admin/users', {
+      const response = await staffFetch('/api/admin/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(createForm),
@@ -146,7 +152,7 @@ export default function AdminUsersPage() {
   // Handle toggle active
   const handleToggleActive = async (user: User) => {
     try {
-      const response = await fetch('/api/admin/users', {
+      const response = await staffFetch('/api/admin/users', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -172,7 +178,7 @@ export default function AdminUsersPage() {
     
     setDeleting(true);
     try {
-      const response = await fetch(`/api/admin/users?uid=${userToDelete.uid}`, {
+      const response = await staffFetch(`/api/admin/users?uid=${userToDelete.uid}`, {
         method: 'DELETE',
       });
 

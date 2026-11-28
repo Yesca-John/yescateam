@@ -2,8 +2,6 @@
 
 import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import Image from 'next/image';
-import { client } from '@/sanity/lib/client';
-import { urlFor } from '@/sanity/lib/image';
 import styles from './Carousel3D.module.css';
 
 // Cache for Sanity data to avoid refetching
@@ -12,37 +10,6 @@ let cachedSanityImages: CarouselImage[] | null = null;
 interface CarouselImage {
   src: string;
   alt: string;
-}
-
-interface SanityImage {
-  _type: 'image';
-  asset: {
-    _ref: string;
-    _type: 'reference';
-  };
-  alt?: string;
-}
-
-interface SanityCard {
-  image1?: SanityImage;
-  text?: string;
-}
-
-interface SanityCarousel3D {
-  card1?: SanityCard;
-  card2?: SanityCard;
-  card3?: SanityCard;
-  card4?: SanityCard;
-  card5?: SanityCard;
-  card6?: SanityCard;
-  card7?: SanityCard;
-  card8?: SanityCard;
-  card9?: SanityCard;
-  card10?: SanityCard;
-  card11?: SanityCard;
-  card12?: SanityCard;
-  card13?: SanityCard;
-  card14?: SanityCard;
 }
 
 interface Carousel3DProps {
@@ -152,46 +119,12 @@ const Carousel3D: React.FC<Carousel3DProps> = ({
       }
 
       try {
-        const query = `*[_type == "carousel3d"][0] {
-          card1 { image1, text },
-          card2 { image1, text },
-          card3 { image1, text },
-          card4 { image1, text },
-          card5 { image1, text },
-          card6 { image1, text },
-          card7 { image1, text },
-          card8 { image1, text },
-          card9 { image1, text },
-          card10 { image1, text },
-          card11 { image1, text },
-          card12 { image1, text },
-          card13 { image1, text },
-          card14 { image1, text }
-        }`;
-        
-        const data: SanityCarousel3D = await client.fetch(query);
-        
-        if (data) {
-          const processedImages: CarouselImage[] = [];
-          
-          // Process all 14 cards with optimized image sizes
-          for (let i = 1; i <= 14; i++) {
-            const cardKey = `card${i}` as keyof SanityCarousel3D;
-            const card = data[cardKey];
-            
-            if (card?.image1?.asset) {
-              processedImages.push({
-                src: urlFor(card.image1).width(400).height(300).quality(75).auto('format').url(),
-                alt: card.image1.alt || card.text || `Card ${i} Image`
-              });
-            }
-          }
-          
-          // Cache the processed images
-          if (processedImages.length > 0) {
-            cachedSanityImages = processedImages;
-            setSanityImages(processedImages);
-          }
+        const response = await fetch('/api/carousel');
+        if (!response.ok) throw new Error('Camp photographs are temporarily unavailable.');
+        const data: { images: CarouselImage[] } = await response.json();
+        if (data.images.length > 0) {
+          cachedSanityImages = data.images;
+          setSanityImages(data.images);
         }
       } catch (error) {
         console.error('Error fetching carousel data:', error);

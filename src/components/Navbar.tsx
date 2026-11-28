@@ -3,9 +3,11 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 
 export function Navbar() {
+  const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
@@ -65,9 +67,11 @@ export function Navbar() {
 
   const navLinks = [
     { href: "/about", label: "About" },
-    { href: "/gallery", label: "Gallery" },
-    { href: "/faithbox", label: "Faithbox" },
+    { href: "/photo", label: "Photos" },
+    { href: "/register?type=faithbox", label: "Faithbox" },
   ];
+
+  if (pathname === '/' || pathname.startsWith('/admin')) return null;
 
   return (
     <>
@@ -82,7 +86,7 @@ export function Navbar() {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 md:h-16">{/* Logo */}
-            <Link href="/" className="flex items-center gap-3 group">
+            <Link href="/home" className="flex items-center gap-3 group">
               <div className="relative w-8 h-8 md:w-10 md:h-10">
                 <Image
                   src="/images/logo.png"

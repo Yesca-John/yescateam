@@ -5,6 +5,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { adminAuth, adminDb } from '@/lib/firebase/admin';
 import { Timestamp } from 'firebase-admin/firestore';
+import { AdminApiError, adminApiError, requireSuperAdminApi } from '@/lib/auth/admin-api';
 
 // Role type
 type RoleType = 'super_admin' | 'admin' | 'front_desk';
@@ -42,8 +43,9 @@ const DEFAULT_PERMISSIONS: Record<RoleType, string[]> = {
 };
 
 // GET - List all users with roles
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    await requireSuperAdminApi(request);
     // Get all roles from Firestore
     const rolesSnapshot = await adminDb.collection('roles').get();
     
@@ -66,6 +68,7 @@ export async function GET() {
       users,
     });
   } catch (error) {
+    if (error instanceof AdminApiError) return adminApiError(error);
     console.error('Error fetching users:', error);
     return NextResponse.json(
       { error: 'Failed to fetch users' },
@@ -77,6 +80,7 @@ export async function GET() {
 // POST - Create a new user
 export async function POST(request: NextRequest) {
   try {
+    const actor = await requireSuperAdminApi(request);
     const body: CreateUserRequest = await request.json();
     const { email, password, name, role, permissions } = body;
 
@@ -129,7 +133,7 @@ export async function POST(request: NextRequest) {
       role,
       permissions: permissions || DEFAULT_PERMISSIONS[role],
       active: true,
-      assigned_by: 'super_admin', // TODO: Get from auth header
+      assigned_by: actor.uid,
       assigned_on: Timestamp.now(),
       created_at: Timestamp.now(),
     };
@@ -162,6 +166,7 @@ export async function POST(request: NextRequest) {
       message: 'User created successfully',
     });
   } catch (error) {
+    if (error instanceof AdminApiError) return adminApiError(error);
     console.error('Error creating user:', error);
     
     const firebaseError = error as { code?: string; message?: string };
@@ -196,6 +201,7 @@ export async function POST(request: NextRequest) {
 // DELETE - Delete a user
 export async function DELETE(request: NextRequest) {
   try {
+    await requireSuperAdminApi(request);
     const { searchParams } = new URL(request.url);
     const uid = searchParams.get('uid');
 
@@ -236,6 +242,7 @@ export async function DELETE(request: NextRequest) {
       message: 'User deleted successfully',
     });
   } catch (error) {
+    if (error instanceof AdminApiError) return adminApiError(error);
     console.error('Error deleting user:', error);
     
     const firebaseError = error as { code?: string };
@@ -256,6 +263,7 @@ export async function DELETE(request: NextRequest) {
 // PATCH - Update user (toggle active, update role)
 export async function PATCH(request: NextRequest) {
   try {
+    await requireSuperAdminApi(request);
     const body = await request.json();
     const { uid, updates } = body;
 
@@ -328,6 +336,7 @@ export async function PATCH(request: NextRequest) {
       message: 'User updated successfully',
     });
   } catch (error) {
+    if (error instanceof AdminApiError) return adminApiError(error);
     console.error('Error updating user:', error);
     return NextResponse.json(
       { error: 'Failed to update user' },

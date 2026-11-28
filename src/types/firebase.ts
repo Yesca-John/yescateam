@@ -19,6 +19,7 @@ export interface Member {
   baptism_date?: Timestamp | Date;
   faith_box_supporter: boolean;
   registered_camps: string[]; // e.g., ["YC25", "YC26"]
+  attended_camps?: string[]; // Verified check-ins only; maintained separately from registrations.
   education?: string;
   occupation?: string;
   future_goals?: string;

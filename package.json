@@ -6,7 +6,9 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:whatsapp": "node --test tests/whatsapp/*.test.cjs",
+    "test:yc27": "node --test tests/registration/*.test.cjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

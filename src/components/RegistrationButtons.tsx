@@ -2,6 +2,7 @@
 'use client';
 
 import Link from 'next/link';
+import { YC27_CAMP, formatRupees } from '@/lib/camps/yc27';
 import { ClipboardList, Gift } from 'lucide-react';
 import { Button } from './ui/button';
 
@@ -12,7 +13,7 @@ export function RegistrationButtons() {
         <Button size="lg" className="w-full sm:w-auto px-8 py-6 text-lg">
           <ClipboardList className="mr-2 h-5 w-5" />
           Normal Registration
-          <span className="ml-2 text-sm opacity-75">₹500</span>
+          <span className="ml-2 text-sm opacity-75">{formatRupees(YC27_CAMP.registration.categories.normal.minimum)}+</span>
         </Button>
       </Link>
 
@@ -20,7 +21,7 @@ export function RegistrationButtons() {
         <Button size="lg" variant="outline" className="w-full sm:w-auto px-8 py-6 text-lg border-primary text-primary hover:bg-primary hover:text-primary-foreground">
           <Gift className="mr-2 h-5 w-5" />
           Faithbox Registration
-          <span className="ml-2 text-sm opacity-75">₹250</span>
+          <span className="ml-2 text-sm opacity-75">{formatRupees(YC27_CAMP.registration.categories.faithbox.minimum)}+</span>
         </Button>
       </Link>
     </div>

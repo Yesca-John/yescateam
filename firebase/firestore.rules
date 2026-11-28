@@ -31,6 +31,16 @@ service cloud.firestore {
     }
     
     // Members Collection
+    // WhatsApp content is accessible only through authenticated administrator APIs.
+    // Server Admin SDK writes bypass these rules; clients cannot forge inbox data.
+    match /whatsapp_conversations/{document=**} { allow read, write: if false; }
+    match /whatsapp_messages/{document=**} { allow read, write: if false; }
+    match /whatsapp_webhook_events/{document=**} { allow read, write: if false; }
+    match /whatsapp_outbox/{document=**} { allow read, write: if false; }
+    match /whatsapp_settings/{document=**} { allow read, write: if false; }
+    match /whatsapp_contacts/{document=**} { allow read, write: if false; }
+
+    // Members Collection
     match /members/{memberId} {
       allow read: if isFrontDesk() || isOwner(memberId);
       allow create: if isAdmin();
@@ -46,18 +56,24 @@ service cloud.firestore {
       // Registrations Sub-collection
       match /registrations/{registrationId} {
         allow read: if isFrontDesk();
-        allow create: if true; // Public registration
-        allow update: if isAdmin();
-        allow delete: if isSuperAdmin();
+        // YC27 confirmations and attendance updates must go through server APIs.
+        allow create: if campId != 'YC27';
+        allow update: if campId != 'YC27' && isAdmin();
+        allow delete: if campId != 'YC27' && isSuperAdmin();
       }
       
       // Payments Sub-collection
       match /payments/{paymentId} {
         allow read: if isAdmin();
-        allow create: if isAdmin();
-        allow update: if isAdmin();
-        allow delete: if isSuperAdmin();
+        allow create: if campId != 'YC27' && isAdmin();
+        allow update: if campId != 'YC27' && isAdmin();
+        allow delete: if campId != 'YC27' && isSuperAdmin();
       }
+
+      // Owner access is enforced by the authenticated YC27 server routes.
+      match /registration_drafts/{id} { allow read, write: if false; }
+      match /registration_claims/{id} { allow read, write: if false; }
+      match /provider_transactions/{id} { allow read, write: if false; }
       
       // Announcements Sub-collection
       match /announcements/{announcementId} {

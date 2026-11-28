@@ -8,7 +8,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { OTPCodeInput } from './OTPCodeInput';
 import { Loader2, Smartphone, MessageSquare } from "lucide-react";
 import { auth } from "@/lib/firebase/config";
 import { signInWithCustomToken } from "firebase/auth";
@@ -44,6 +44,7 @@ export function OTPVerificationModal({
   const [method, setMethod] = useState<"whatsapp" | "sms">(initialMethod);
   const [isWaitingForFirebaseSMS, setIsWaitingForFirebaseSMS] = useState(initialMethod === "sms");
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const verificationInFlight = useRef(false);
   const [hasInitializedWhatsApp, setHasInitializedWhatsApp] = useState(false);
 
   // Auto-send WhatsApp OTP when modal opens (WhatsApp is now primary)
@@ -114,53 +115,10 @@ export function OTPVerificationModal({
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
-  // Handle OTP input
-  const handleOTPChange = (index: number, value: string) => {
-    // Only allow digits
-    if (!/^\d*$/.test(value)) return;
-
-    const newOTP = [...otp];
-    newOTP[index] = value.slice(-1); // Take only last character
-    setOtp(newOTP);
-    setError(null);
-
-    // Auto-focus next input
-    if (value && index < 5) {
-      inputRefs.current[index + 1]?.focus();
-    }
-
-    // Auto-submit when all 6 digits entered
-    if (index === 5 && value && newOTP.every((digit) => digit)) {
-      handleVerifyOTP(newOTP.join(""));
-    }
-  };
-
-  // Handle backspace
-  const handleKeyDown = (index: number, e: React.KeyboardEvent) => {
-    if (e.key === "Backspace" && !otp[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus();
-    }
-  };
-
-  // Handle paste
-  const handlePaste = (e: React.ClipboardEvent) => {
-    e.preventDefault();
-    const pastedData = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
-    const newOTP = pastedData.split("").concat(Array(6).fill("")).slice(0, 6);
-    setOtp(newOTP);
-
-    // Focus last filled input
-    const lastIndex = Math.min(pastedData.length, 5);
-    inputRefs.current[lastIndex]?.focus();
-
-    // Auto-submit if 6 digits pasted
-    if (pastedData.length === 6) {
-      handleVerifyOTP(pastedData);
-    }
-  };
-
   // Verify OTP
   const handleVerifyOTP = async (otpValue: string) => {
+    if (verificationInFlight.current || isSending || !/^\d{6}$/.test(otpValue)) return;
+    verificationInFlight.current = true;
     setIsVerifying(true);
     setError(null);
 
@@ -227,6 +185,7 @@ export function OTPVerificationModal({
       setOtp(["", "", "", "", "", ""]);
       inputRefs.current[0]?.focus();
     } finally {
+      verificationInFlight.current = false;
       setIsVerifying(false);
     }
   };
@@ -371,25 +330,13 @@ export function OTPVerificationModal({
 
         <div className="space-y-6 py-4">
           {/* OTP Input */}
-          <div className="flex justify-center gap-2" onPaste={handlePaste}>
-            {otp.map((digit, index) => (
-              <Input
-                key={index}
-                ref={(el) => {
-                  inputRefs.current[index] = el;
-                }}
-                type="text"
-                inputMode="numeric"
-                maxLength={1}
-                value={digit}
-                onChange={(e) => handleOTPChange(index, e.target.value)}
-                onKeyDown={(e) => handleKeyDown(index, e)}
-                className="w-12 h-12 text-center text-xl font-bold rounded-lg"
-                disabled={isVerifying}
-                autoFocus={index === 0}
-              />
-            ))}
-          </div>
+          <OTPCodeInput
+            value={otp}
+            inputRefs={inputRefs}
+            onChange={(digits) => { setOtp(digits); setError(null); }}
+            onComplete={handleVerifyOTP}
+            disabled={isVerifying || isSending}
+          />
 
           {/* Error Message */}
           {error && (

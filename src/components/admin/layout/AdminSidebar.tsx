@@ -16,7 +16,8 @@ import {
   LogOut,
   Menu,
   X,
-  UserCog
+  UserCog,
+  MessageCircle
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -24,6 +25,7 @@ const navigation = [
   { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, roles: ['all'] },
   { name: 'Members', href: '/admin/members', icon: Users, roles: ['admin', 'super_admin', 'front_desk'] },
   { name: 'Registrations', href: '/admin/registrations', icon: ClipboardList, roles: ['admin', 'super_admin', 'front_desk'] },
+  { name: 'WhatsApp', href: '/admin/whatsapp', icon: MessageCircle, roles: ['admin', 'super_admin'] },
   { name: 'Payments', href: '/admin/payments', icon: CreditCard, roles: ['admin', 'super_admin'] },
   { name: 'Announcements', href: '/admin/announcements', icon: Megaphone, roles: ['admin', 'super_admin'] },
   { name: 'Devotionals', href: '/admin/devotionals', icon: BookOpen, roles: ['admin', 'super_admin'] },

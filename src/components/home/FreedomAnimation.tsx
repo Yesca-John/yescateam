@@ -1,16 +1,10 @@
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
-import { useScroll, useTransform, motion } from "framer-motion";
-import Image from "next/image";
+import React, { useRef } from "react";
+import { YC27_CAMP } from "@/lib/camps/yc27";
+import { useCampCountdown } from "@/hooks/useCampCountdown";
+import { useScroll, useTransform, useReducedMotion, motion } from "framer-motion";
 import styles from "./FreedomAnimation.module.css";
-
-interface TimeLeft {
-  days: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
-}
 
 export default function FreedomAnimation() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -22,32 +16,8 @@ export default function FreedomAnimation() {
   // Move from right to left as we scroll down
   const x = useTransform(scrollYProgress, [0, 1], ["50%", "-50%"]);
 
-  const [timeLeft, setTimeLeft] = useState<TimeLeft>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-
-  useEffect(() => {
-    const targetDate = new Date("2026-01-12T19:30:00");
-
-    const calculateTimeLeft = () => {
-      const now = new Date();
-      const difference = targetDate.getTime() - now.getTime();
-
-      if (difference > 0) {
-        setTimeLeft({
-          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-          hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-          minutes: Math.floor((difference / 1000 / 60) % 60),
-          seconds: Math.floor((difference / 1000) % 60),
-        });
-      } else {
-        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-      }
-    };
-
-    const timer = setInterval(calculateTimeLeft, 1000);
-    calculateTimeLeft();
-
-    return () => clearInterval(timer);
-  }, []);
+  const timeLeft = useCampCountdown();
+  const reducedMotion = useReducedMotion();
 
   return (
     <div ref={containerRef} className={styles.horizontalWords}>
@@ -58,21 +28,18 @@ export default function FreedomAnimation() {
         <div className={styles.gridPattern} />
         
         <div className={styles.imageContainer}>
-          <Image
-            src={"/images/yc26t.png"}
-            alt="Youth Sakthi 2026"
-            width={1920}
-            height={1080}
-            className={styles.image}
-            priority
-          />
+          <div className="px-6 text-center text-white" aria-label="Youth Camp 2027">
+            <p className="text-sm font-bold uppercase tracking-[0.3em] md:text-lg">YESCA Youth Camp</p>
+            <p className="mt-3 text-7xl font-black tracking-tight text-[#FFD700] md:text-9xl">{YC27_CAMP.year}</p>
+            <p className="mt-4 text-base font-semibold md:text-2xl">{YC27_CAMP.shortDateLabel} · Kurnool</p>
+          </div>
         </div>
-        <motion.div style={{ x }} className={styles.horizontalRelative}>
-          <span className={styles.teluguText}>స్వేచ్ఛ</span>
+        <motion.div style={{ x: reducedMotion ? 0 : x }} className={styles.horizontalRelative}>
+          <span className={styles.teluguText} lang="te">{YC27_CAMP.themeTelugu}</span>
           <span className={styles.separator}>•</span>
-          <h2 className={styles.h2}>FREEDOM</h2>
+          <h2 className={styles.h2}>{YC27_CAMP.theme}</h2>
           <span className={styles.separator}>•</span>
-          <span className={styles.teluguText}>సత్యం</span>
+          <span className={styles.teluguText} lang="te">{YC27_CAMP.themeTelugu}</span>
         </motion.div>
 
         <div className={styles.mobileCountdown}>
