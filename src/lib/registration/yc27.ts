@@ -34,7 +34,7 @@ export const yc27DetailsSchema = yc27IdentitySchema
   .extend({
     gender: z.enum(['M', 'F'], { message: 'Please select gender.' }),
     age: z
-      .number({ error: 'Enter your age on the camp start date.' })
+      .number({ error: 'Enter your age.' })
       .int('Enter your age in whole years.')
       .min(
         YC27_CAMP.registration.minimumAge,
@@ -78,7 +78,7 @@ export const yc27DetailsSchema = yc27IdentitySchema
         context.addIssue({
           code: 'custom',
           path: ['age'],
-          message: 'Age must match your date of birth on January 13, 2027.',
+          message: 'Please check your age and date of birth.',
         });
     }
     if (data.baptism_date && ageOnCampDate(data.baptism_date) === null)

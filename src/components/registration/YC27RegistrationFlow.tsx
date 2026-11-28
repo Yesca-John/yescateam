@@ -96,6 +96,10 @@ export function YC27RegistrationFlow({
   const [extraError, setExtraError] = useState('');
   const [faithboxDeclared, setFaithboxDeclared] = useState(false);
   const [review, setReview] = useState<YC27Submission | null>(null);
+  const [errorFocusRequest, setErrorFocusRequest] = useState(0);
+  const [faithboxError, setFaithboxError] = useState(false);
+  const flowRoot = useRef<HTMLElement>(null);
+  const noticeArea = useRef<HTMLParagraphElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
   const category = YC27_CAMP.registration.categories[type];
@@ -114,6 +118,37 @@ export function YC27RegistrationFlow({
     }
     heading.current?.focus();
   }, [step]);
+
+  useEffect(() => {
+    if (!errorFocusRequest) return;
+    const frame = window.requestAnimationFrame(() => {
+      const target =
+        flowRoot.current?.querySelector<HTMLElement>('[aria-invalid="true"]') ||
+        noticeArea.current;
+      if (!target) return;
+      // Optional inputs can be invalid too; open their section before scrolling.
+      const optionalSection = target.closest('details');
+      if (optionalSection) optionalSection.open = true;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({
+        block: 'center',
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'auto'
+          : 'smooth',
+      });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [errorFocusRequest]);
+
+  function focusError() {
+    setErrorFocusRequest((request) => request + 1);
+  }
+
+  function changeCategory(next: YC27RegistrationType) {
+    setType(next);
+    setFaithboxError(false);
+    setNotice('');
+  }
 
   function update(name: keyof FormValues, value: string) {
     setValues((previous) => ({
@@ -140,6 +175,7 @@ export function YC27RegistrationFlow({
           parsed.error.issues.map((issue) => [issue.path[0], issue.message]),
         ),
       );
+      focusError();
       return;
     }
     setErrors({});
@@ -157,6 +193,7 @@ export function YC27RegistrationFlow({
           ? error.message
           : 'We could not verify your phone. Please try again.',
       );
+      focusError();
     } finally {
       setBusy(false);
     }
@@ -184,6 +221,7 @@ export function YC27RegistrationFlow({
     event.preventDefault();
     setNotice('');
     setExtraError('');
+    setFaithboxError(false);
     const parsed = yc27DetailsSchema.safeParse({
       ...values,
       phone_number: identity.phone_number,
@@ -196,16 +234,20 @@ export function YC27RegistrationFlow({
         ),
       );
       setNotice('Please check the highlighted details.');
+      focusError();
       return;
     }
     if (!validExtra) {
       setExtraError(
         `Enter a whole-rupee amount. Total contribution can be up to ${formatRupees(YC27_CAMP.registration.maximumTotal)}.`,
       );
+      focusError();
       return;
     }
     if (type === 'faithbox' && !faithboxDeclared) {
+      setFaithboxError(true);
       setNotice('Please confirm that you have a Faithbox.');
+      focusError();
       return;
     }
     setErrors({});
@@ -234,6 +276,7 @@ export function YC27RegistrationFlow({
           ? error.message
           : 'Payment could not be started. Please try again.',
       );
+      focusError();
     } finally {
       setBusy(false);
     }
@@ -248,6 +291,7 @@ export function YC27RegistrationFlow({
     setNotice('');
     setReview(null);
     setFaithboxDeclared(false);
+    setFaithboxError(false);
   }
 
   const field = (
@@ -272,7 +316,10 @@ export function YC27RegistrationFlow({
   );
 
   return (
-    <main className="min-h-screen bg-[#fff8f3] py-8 text-[#42231f] sm:py-12">
+    <main
+      ref={flowRoot}
+      className="min-h-screen bg-[#fff8f3] py-8 text-[#42231f] sm:py-12"
+    >
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <Link
           href="/home#registration-section"
@@ -352,7 +399,9 @@ export function YC27RegistrationFlow({
           </h2>
           {notice && (
             <p
+              ref={noticeArea}
               role="alert"
+              tabIndex={-1}
               className="my-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
             >
               {notice}
@@ -364,11 +413,15 @@ export function YC27RegistrationFlow({
               noValidate
               className="mt-6 space-y-6"
             >
-              <CategoryChoice type={type} onChange={setType} disabled={busy} />
+              <CategoryChoice
+                type={type}
+                onChange={changeCategory}
+                disabled={busy}
+              />
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormField
                   name="full_name"
-                  label="Full name · పూర్తి పేరు"
+                  label="Full name"
                   value={identity.full_name}
                   onChange={(value) => {
                     setIdentity((previous) => ({
@@ -387,7 +440,7 @@ export function YC27RegistrationFlow({
                 />
                 <FormField
                   name="phone_number"
-                  label="Mobile number · ఫోన్ నంబర్"
+                  label="Mobile number"
                   value={identity.phone_number}
                   onChange={(value) => {
                     setIdentity((previous) => ({
@@ -500,41 +553,36 @@ export function YC27RegistrationFlow({
                   Change phone
                 </button>
               </div>
-              <CategoryChoice type={type} onChange={setType} />
+              <CategoryChoice type={type} onChange={changeCategory} />
               <p className="text-sm leading-6 text-[#79584b]">
                 {selected
                   ? 'Your saved details are filled in below. Please review and correct anything that has changed.'
                   : 'Your name and phone are already filled in. Complete the remaining details below.'}
               </p>
               <div className="grid gap-5 sm:grid-cols-2">
-                {field('full_name', 'Full name · పూర్తి పేరు', {
+                {field('full_name', 'Full name', {
                   required: true,
                 })}
                 <FormSelect
                   name="gender"
-                  label="Gender · లింగం"
+                  label="Gender"
                   value={values.gender}
                   onChange={(value) => update('gender', value)}
                   error={errors.gender}
                   required
                   options={[
-                    ['M', 'Male · పురుషుడు'],
-                    ['F', 'Female · స్త్రీ'],
+                    ['M', 'Male'],
+                    ['F', 'Female'],
                   ]}
                 />
-                {field('dob', 'Date of birth · పుట్టిన తేదీ', {
+                {field('dob', 'Date of birth', {
                   type: 'date',
                   hint: 'Your saved date of birth stays the same.',
                 })}
-                {field('age', 'Age at camp · వయస్సు', {
+                {field('age', 'Age', {
                   type: 'number',
                   required: true,
                   readOnly: !!values.dob && ageOnCampDate(values.dob) !== null,
-                  hint: values.dob
-                    ? 'Calculated on January 13, 2027.'
-                    : selected?.previous_camp_year
-                      ? 'Suggested from your previous camp age. Please confirm.'
-                      : 'Age on January 13, 2027. Youth registration is for ages 15–40.',
                 })}
                 <FormSelect
                   name="attended_yc26"
@@ -550,7 +598,7 @@ export function YC27RegistrationFlow({
                 />
                 <FormSelect
                   name="believer"
-                  label="Believer? · విశ్వాసి?"
+                  label="Believer?"
                   value={values.believer}
                   onChange={(value) => update('believer', value)}
                   error={errors.believer}
@@ -560,15 +608,9 @@ export function YC27RegistrationFlow({
                     ['no', 'No'],
                   ]}
                 />
-                {field('church_name', 'Church · సంఘము', { required: true })}
-                {field('address', 'Address · అడ్రస్', { required: true })}
+                {field('church_name', 'Church', { required: true })}
+                {field('address', 'Address', { required: true })}
               </div>
-              {!selected && values.attended_yc26 === 'yes' && (
-                <p className="rounded-xl bg-[#fff8eb] px-4 py-3 text-sm leading-6 text-[#745126]">
-                  Using a different number this year? You can continue. Our team
-                  can help link your previous member record later.
-                </p>
-              )}
               <details className="rounded-2xl border border-[#ead6ca] p-5">
                 <summary className="cursor-pointer py-1 font-semibold focus-visible:outline-2 focus-visible:outline-offset-4">
                   Additional details{' '}
@@ -619,8 +661,13 @@ export function YC27RegistrationFlow({
                   <input
                     type="checkbox"
                     checked={faithboxDeclared}
-                    onChange={(event) =>
-                      setFaithboxDeclared(event.target.checked)
+                    onChange={(event) => {
+                      setFaithboxDeclared(event.target.checked);
+                      setFaithboxError(false);
+                    }}
+                    aria-invalid={faithboxError}
+                    aria-describedby={
+                      faithboxError ? 'faithbox-declaration-error' : undefined
                     }
                     className="mt-1 size-5 shrink-0 accent-[#8b1a1a]"
                   />
@@ -630,12 +677,22 @@ export function YC27RegistrationFlow({
                   </span>
                 </label>
               )}
-              <div>
+              {faithboxError && (
+                <p
+                  id="faithbox-declaration-error"
+                  role="alert"
+                  className="text-sm text-red-700"
+                >
+                  Please confirm that you have a Faithbox.
+                </p>
+              )}
+              <div aria-invalid={!!extraError} tabIndex={-1}>
                 <PriceSelector
                   key={type}
                   registrationType={type}
                   minimum={category.minimum}
                   maximum={YC27_CAMP.registration.maximumTotal}
+                  showTelugu={false}
                   value={total}
                   onChange={(amount) => {
                     setExtra(String(amount - category.minimum));
@@ -673,7 +730,7 @@ export function YC27RegistrationFlow({
                     YC27_CAMP.registration.categories[review.registration_type]
                       .title,
                   ],
-                  ['Age at camp', String(review.details.age)],
+                  ['Age', String(review.details.age)],
                   ['Date of birth', review.details.dob || 'Not provided'],
                   ['Gender', review.details.gender === 'M' ? 'Male' : 'Female'],
                   ['Church', review.details.church_name],

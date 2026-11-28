@@ -14,6 +14,7 @@ interface PriceSelectorProps {
   onChange: (value: number) => void;
   minimum?: number;
   maximum?: number;
+  showTelugu?: boolean;
 }
 
 const PRICE_CONFIG = {
@@ -67,6 +68,7 @@ export function PriceSelector({
   onChange,
   minimum,
   maximum,
+  showTelugu = true,
 }: PriceSelectorProps) {
   const config = useMemo(() => {
     const original = PRICE_CONFIG[registrationType];
@@ -176,11 +178,17 @@ export function PriceSelector({
           <h3 className="text-xl font-semibold text-foreground mb-1">
             {config.label}
           </h3>
-          <p className="text-sm text-muted-foreground mb-1">{config.labelTe}</p>
+          {showTelugu && (
+            <p className="text-sm text-muted-foreground mb-1">
+              {config.labelTe}
+            </p>
+          )}
           <p className="text-sm text-muted-foreground">{config.description}</p>
-          <p className="text-sm text-muted-foreground">
-            {config.descriptionTe}
-          </p>
+          {showTelugu && (
+            <p className="text-sm text-muted-foreground">
+              {config.descriptionTe}
+            </p>
+          )}
         </div>
 
         {/* Quick Amount Buttons */}
