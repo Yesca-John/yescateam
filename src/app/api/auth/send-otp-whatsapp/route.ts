@@ -20,10 +20,9 @@ export async function POST(request: NextRequest) {
 
     const formattedPhone = formatPhoneNumber(phone_number);
     const timestamp = Date.now();
+    const started = performance.now();
 
-    // Rate limiting: Check recent OTP requests
     const otpRef = adminDb.collection('otp_verifications').doc(formattedPhone);
-    const otpDoc = await otpRef.get();
 
     // RATE LIMITING DISABLED
     // if (otpDoc.exists) {
@@ -53,36 +52,43 @@ export async function POST(request: NextRequest) {
     //   }
     // }
 
-    // Generate and hash OTP
     const otp = generateOTP();
-    const hashedOTP = await hashOTP(otp);
 
     // Get IP for tracking
-    const ip = request.headers.get('x-forwarded-for') || 
-               request.headers.get('x-real-ip') || 
+    const ip = request.headers.get('x-forwarded-for') ||
+               request.headers.get('x-real-ip') ||
                'unknown';
 
-    // Store OTP in Firestore
-    const otpData = {
-      otp: hashedOTP,
-      phone_number: formattedPhone,
-      method: 'whatsapp',
-      verified: false,
-      attempts: 0,
-      created_at: timestamp,
-      expires_at: timestamp + OTP_EXPIRY_MS,
-      ip_address: ip,
-      request_history: otpDoc.exists 
-        ? [...(otpDoc.data()!.request_history || []), timestamp].slice(-10) // Keep last 10
-        : [timestamp],
-    };
-
-    await otpRef.set(otpData);
-
-    // Send OTP via WhatsApp API using TEMPLATE (more reliable)
-    console.log(`📱 Sending WhatsApp OTP to ${formattedPhone}...`);
-    
-    const whatsappResult = await sendWhatsAppOTPWithTemplate(formattedPhone, otp);
+    // Saving the hashed code and sending the WhatsApp message run at the same
+    // time, so the user waits for the slower of the two rather than both
+    // added together. Both finish before we respond, so the code is always
+    // stored before anyone can submit it.
+    const store = (async () => {
+      const t = performance.now();
+      const hashedOTP = await hashOTP(otp);
+      // Replaces any previous code for this phone, as before.
+      await otpRef.set({
+        otp: hashedOTP,
+        phone_number: formattedPhone,
+        method: 'whatsapp',
+        verified: false,
+        attempts: 0,
+        created_at: timestamp,
+        expires_at: timestamp + OTP_EXPIRY_MS,
+        ip_address: ip,
+        request_history: [timestamp],
+      });
+      return performance.now() - t;
+    })();
+    const send = (async () => {
+      const t = performance.now();
+      const result = await sendWhatsAppOTPWithTemplate(formattedPhone, otp);
+      return { result, ms: performance.now() - t };
+    })();
+    const [storeMs, { result: whatsappResult, ms: sendMs }] = await Promise.all([store, send]);
+    console.log(
+      `[otp] whatsapp ${Math.round(sendMs)}ms · store ${Math.round(storeMs)}ms · total ${Math.round(performance.now() - started)}ms · ok=${whatsappResult.success}`,
+    );
 
     if (!whatsappResult.success) {
       console.error('Failed to send WhatsApp OTP:', whatsappResult.error);
