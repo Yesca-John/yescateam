@@ -2,7 +2,6 @@
 'use client';
 
 import { useState, useCallback, useMemo } from 'react';
-import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
@@ -172,20 +171,26 @@ export function PriceSelector({
   };
 
   return (
-    <Card className="p-6 mb-6 shadow-lg border-0 bg-primary/5">
-      <div className="space-y-4">
+    <div className="mb-6 rounded-3xl border border-[var(--line)] bg-white p-5 text-[var(--text)] sm:p-7">
+      <div className="space-y-6">
         <div>
-          <h3 className="text-xl font-semibold text-foreground mb-1">
-            {config.label}
-          </h3>
-          {showTelugu && (
-            <p className="text-sm text-muted-foreground mb-1">
+          <h3 className="detail-label">{config.label}</h3>
+          {showTelugu && config.labelTe && (
+            <p className="font-telugu mt-1 text-sm text-[var(--quiet)]">
               {config.labelTe}
             </p>
           )}
-          <p className="text-sm text-muted-foreground">{config.description}</p>
+          <p className="mt-3 font-display text-[2.75rem] leading-none tabular-nums text-[var(--text-strong)] sm:text-5xl">
+            ₹{value.toLocaleString('en-IN')}
+          </p>
+          <p className="mt-1 text-xs text-[var(--quiet)]">
+            Total Amount to Pay
+          </p>
+          <p className="mt-4 text-sm leading-6 text-[var(--text)]">
+            {config.description}
+          </p>
           {showTelugu && (
-            <p className="text-sm text-muted-foreground">
+            <p className="font-telugu text-sm leading-6 text-[var(--quiet)]">
               {config.descriptionTe}
             </p>
           )}
@@ -193,17 +198,19 @@ export function PriceSelector({
 
         {/* Quick Amount Buttons */}
         <div>
-          <Label className="text-sm font-medium mb-2 block">Quick Select</Label>
+          <Label className="mb-3 block text-sm font-medium text-[var(--text-strong)]">
+            Quick Select
+          </Label>
           <div className="flex flex-wrap gap-2">
             {config.quickAmounts.map((amount) => (
               <button
                 key={amount}
                 type="button"
                 onClick={() => handleQuickAmountClick(amount)}
-                className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 ${
+                className={`min-h-11 rounded-full px-4 text-sm font-medium tabular-nums transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-strong)] ${
                   value === amount
-                    ? 'bg-primary text-primary-foreground shadow-md scale-105'
-                    : 'bg-muted hover:bg-muted/80 text-foreground hover:scale-102'
+                    ? 'bg-[var(--text-strong)] text-white'
+                    : 'bg-[var(--paper-deep)] text-[var(--text-strong)] hover:bg-[var(--line)]'
                 }`}
               >
                 ₹{amount.toLocaleString('en-IN')}
@@ -212,11 +219,11 @@ export function PriceSelector({
           </div>
         </div>
 
-        <div className="flex flex-col gap-8 sm:flex-row sm:items-center sm:gap-4">
+        <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:gap-6">
           <div className="flex-1">
             <Label
               htmlFor="price-slider"
-              className="text-sm font-medium mb-2 block"
+              className="mb-1 block text-sm font-medium text-[var(--text-strong)]"
             >
               Select Amount
             </Label>
@@ -229,14 +236,14 @@ export function PriceSelector({
               step={1}
               value={[priceToSlider(value)]}
               onValueChange={handleSliderChange}
-              className="w-full"
+              className="min-h-11 w-full cursor-pointer [&_[data-slot=slider-range]]:bg-[var(--text-strong)]! [&_[data-slot=slider-thumb]]:size-6! [&_[data-slot=slider-thumb]]:border-[var(--text-strong)]! [&_[data-slot=slider-thumb]]:shadow-[0_1px_4px_rgb(0_0_0/0.18)]! [&_[data-slot=slider-thumb]]:ring-black/10! [&_[data-slot=slider-track]]:h-1! [&_[data-slot=slider-track]]:bg-[var(--line-strong)]!"
             />
-            <div className="relative text-xs text-muted-foreground mt-2">
+            <div className="relative mt-1 h-4 text-xs tabular-nums text-[var(--quiet)]">
               <span className="absolute left-0">
                 ₹{config.min.toLocaleString('en-IN')}
               </span>
               <span
-                className="absolute text-primary font-medium -translate-x-1/2"
+                className="absolute -translate-x-1/2 font-medium text-[var(--ink)]"
                 style={{ left: `${config.midPercent}%` }}
                 aria-label={`₹${config.midPoint.toLocaleString('en-IN')}`}
               >
@@ -261,15 +268,18 @@ export function PriceSelector({
             </div>
           </div>
 
-          <div className="w-full sm:w-32">
+          <div className="w-full sm:w-40">
             <Label
               htmlFor="price-input"
-              className="text-sm font-medium mb-2 block"
+              className="mb-2 block text-sm font-medium text-[var(--text-strong)]"
             >
               Amount (₹)
             </Label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+              <span
+                aria-hidden
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--quiet)]"
+              >
                 ₹
               </span>
               <Input
@@ -280,21 +290,12 @@ export function PriceSelector({
                 value={inputValue}
                 onChange={handleInputChange}
                 onBlur={handleInputBlur}
-                className="pl-7 rounded-full text-center font-semibold text-lg"
+                className="min-h-12 rounded-2xl border-[var(--line)] bg-white pl-9 pr-4 text-lg font-medium tabular-nums text-[var(--text-strong)] shadow-none placeholder:text-[var(--quiet)] md:text-lg focus-visible:border-[var(--text-strong)] focus-visible:ring-4 focus-visible:ring-black/5"
               />
             </div>
           </div>
         </div>
-
-        <div className="bg-primary/10 rounded-lg p-4 text-center">
-          <p className="text-sm text-muted-foreground mb-1">
-            Total Amount to Pay
-          </p>
-          <p className="text-3xl font-bold text-primary">
-            ₹{value.toLocaleString('en-IN')}
-          </p>
-        </div>
       </div>
-    </Card>
+    </div>
   );
 }

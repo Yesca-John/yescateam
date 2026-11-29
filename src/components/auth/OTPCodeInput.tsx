@@ -36,7 +36,7 @@ export function OTPCodeInput({
     <div
       role="group"
       aria-label="One-time verification code"
-      className="flex justify-center gap-2"
+      className="flex w-full justify-center gap-2 sm:gap-2.5"
     >
       {value.map((digit, index) => (
         <Input
@@ -79,7 +79,7 @@ export function OTPCodeInput({
               ]?.focus();
             }
           }}
-          className="h-12 w-12 min-w-0 rounded-lg text-center text-xl font-bold"
+          className="h-14 w-0 min-w-0 max-w-[3.25rem] flex-1 rounded-xl border-[var(--line-strong)] bg-white px-0 text-center font-display text-2xl text-[var(--text-strong)] shadow-none caret-[var(--ink)] md:text-2xl focus-visible:border-[var(--text-strong)] focus-visible:ring-4 focus-visible:ring-black/5 disabled:opacity-60"
           disabled={disabled}
           autoFocus={index === 0}
         />

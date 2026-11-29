@@ -232,7 +232,8 @@ const Carousel3D: React.FC<Carousel3DProps> = ({
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
-    e.preventDefault();
+    // No preventDefault here: vertical swipes must still scroll the page
+    // (touch-action: pan-y in the CSS lets the browser handle them).
     pauseAutoSlide();
     setIsDragging(true);
     setStartPosition({ 

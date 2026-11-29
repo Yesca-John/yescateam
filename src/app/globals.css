@@ -171,3 +171,374 @@
     .pacifico-font {
       font-family: var(--font-pacifico);
     }
+/* ------------------------------------------------------------------ *
+ * Public site: "watercolour on paper".
+ * The camp ink colour lives in src/lib/camps/current.ts and is mirrored
+ * in --ink below; change both when switching camps.
+ * ------------------------------------------------------------------ */
+@theme inline {
+  --font-display: var(--font-averia), 'Times New Roman', serif;
+}
+
+:root {
+  --paper: #f9f8f6;
+  --paper-deep: #f1efeb;
+  --line: #e7e4df;
+  --line-strong: #d4cfc7;
+  --ink: #8b1a1a;
+  --ink-soft: #a8473a;
+  --ink-deep: #6d1414;
+  --text-strong: #161311;
+  --text: #4a4440;
+  --quiet: #77706a;
+}
+
+.site-paper,
+.site-font {
+  /* Plain CSS can't see @theme inline values; use the next/font variables. */
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+.site-paper {
+  background-color: var(--paper);
+  color: var(--text);
+}
+.font-telugu { font-family: var(--font-tiro), 'Anek Telugu', serif; }
+
+
+/* Type helpers */
+.eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.heading {
+  font-family: var(--font-averia), Georgia, serif;
+  font-size: clamp(2.2rem, 4.6vw, 3.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: var(--text-strong);
+}
+.heading em { color: var(--ink); }
+
+/* Buttons and links */
+.btn-ink,
+.btn-line {
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  gap: 0.6rem;
+  border-radius: 999px;
+  padding: 0 1.75rem;
+  font-weight: 700;
+  font-size: 15px;
+  transition: background-color 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.btn-ink {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 14px 30px -16px var(--ink);
+}
+.btn-ink:hover { background: var(--ink-deep); transform: translateY(-1px); }
+.btn-line {
+  border: 1.5px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  color: var(--ink);
+  background: rgb(255 255 255 / 0.55);
+}
+.btn-line:hover { border-color: var(--ink); background: #fff; }
+.btn-ink:focus-visible,
+.btn-line:focus-visible,
+.link-ink:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+.link-ink {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 7px;
+  transition: text-decoration-color 0.2s;
+}
+.link-ink:hover { text-decoration-color: var(--ink); }
+
+/* Polaroids in the hero collage */
+.polaroid {
+  background: #fffdf9;
+  padding: 0.6rem 0.6rem 2.4rem;
+  box-shadow:
+    0 1px 2px rgb(60 40 25 / 0.12),
+    0 18px 40px -18px rgb(60 40 25 / 0.45);
+  transition: rotate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), scale 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.polaroid:hover { rotate: 0deg; scale: 1.03; z-index: 5; }
+.tape {
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  width: 92px;
+  height: 26px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: rgb(236 222 190 / 0.75);
+  box-shadow: 0 1px 2px rgb(60 40 25 / 0.08);
+}
+
+/* Moving photo wall */
+.wall-row {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.wall-track {
+  display: flex;
+  width: max-content;
+  gap: 1.25rem;
+  animation: wall-drift 70s linear infinite;
+}
+.wall-track-reverse { animation-direction: reverse; animation-duration: 80s; }
+.wall:hover .wall-track { animation-play-state: paused; }
+.wall-item {
+  height: clamp(170px, 22vw, 270px);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--paper-deep);
+}
+.wall-item:nth-child(3n + 2) { aspect-ratio: 1 / 1; }
+@keyframes wall-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-50% - 0.625rem)); }
+}
+
+/* Ticket tear line with punched notches */
+.ticket-perforation {
+  position: relative;
+  margin: 0 1.75rem;
+  border-top: 2px dashed var(--line-strong);
+}
+.ticket-perforation::before,
+.ticket-perforation::after {
+  content: '';
+  position: absolute;
+  top: -13px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.ticket-perforation::before { left: calc(-1.75rem - 13px); }
+.ticket-perforation::after { right: calc(-1.75rem - 13px); }
+
+/* Pillars: a soft dab of paint behind each numeral */
+.pigment-dot {
+  position: absolute;
+  left: -14px;
+  top: -10px;
+  width: 64px;
+  height: 64px;
+  border-radius: 46% 54% 60% 40% / 50% 42% 58% 50%;
+  filter: blur(6px);
+  opacity: 0.55;
+}
+.pigment-terracotta { background: #d9826a; }
+.pigment-ochre { background: #e7b860; }
+.pigment-sky { background: #8fb2cf; }
+.pigment-sage { background: #9fba95; }
+
+/* Journey timeline */
+.journey { position: relative; }
+.journey-stop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 2px solid var(--line-strong);
+}
+.journey-stop::after {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 4px;
+  width: calc(100vw);
+  max-width: 260px;
+  border-top: 2px dotted var(--line-strong);
+}
+.journey li:last-child .journey-stop::after { display: none; }
+.journey-stop-now {
+  background: var(--ink);
+  border-color: var(--ink);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--ink) 15%, transparent);
+}
+
+/* Entrance */
+.rise { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.rise-1 { animation-delay: 80ms; }
+.rise-2 { animation-delay: 160ms; }
+.rise-3 { animation-delay: 240ms; }
+.rise-4 { animation-delay: 320ms; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+}
+.polaroid.rise { animation-name: drop; }
+@keyframes drop {
+  from { opacity: 0; translate: 0 -24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .polaroid.rise { animation: none; }
+  .wall-track { animation: none; }
+  .wall-row { overflow-x: auto; }
+}
+
+/* Minimal layout pieces (Unive-style restraint) */
+.btn-dark,
+.btn-soft {
+  display: inline-flex;
+  min-height: 2.9rem;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0 1.5rem;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color 0.2s, transform 0.2s;
+}
+.btn-dark { background: var(--text-strong); color: #fff; }
+.btn-dark:hover { background: #000; transform: translateY(-1px); }
+.btn-soft { background: var(--paper-deep); color: var(--text-strong); }
+.btn-soft:hover { background: var(--line); }
+.btn-dark:focus-visible,
+.btn-soft:focus-visible,
+.link-quiet:focus-visible {
+  outline: 2px solid var(--text-strong);
+  outline-offset: 3px;
+}
+.link-quiet {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-decoration-color: rgb(0 0 0 / 0.2);
+  text-underline-offset: 6px;
+}
+.link-quiet:hover { text-decoration-color: rgb(0 0 0 / 0.6); }
+.card {
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 0 0 1px rgb(0 0 0 / 0.04);
+}
+.detail-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+.photo-row { scrollbar-width: none; }
+.photo-row::-webkit-scrollbar { display: none; }
+/* Text laid over the painted landscape */
+.on-art { color: var(--text-strong); }
+@media (min-width: 768px) {
+  .on-art { color: #fff; text-shadow: 0 1px 12px rgb(0 0 0 / 0.35); }
+  .on-art .detail-label { color: rgb(255 255 255 / 0.85); }
+}
+.btn-outline {
+  display: inline-flex;
+  min-height: 2.9rem;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0 1.5rem;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-strong);
+  background: rgb(255 255 255 / 0.7);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18);
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+.btn-outline:hover { background: #fff; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.45); }
+.btn-outline:focus-visible { outline: 2px solid var(--text-strong); outline-offset: 3px; }
+
+/* Theme reveal: words rise in once the section scrolls into view */
+.theme-reveal .reveal-word {
+  display: inline-block;
+  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.9s ease;
+}
+.theme-reveal[data-reveal='waiting'] .reveal-word {
+  opacity: 0;
+  transform: translateY(0.35em);
+  filter: blur(6px);
+}
+
+/* Countdown: digits roll up as they change */
+.roll-in { animation: roll-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes roll-in {
+  from { transform: translateY(70%); }
+}
+/* A soft sunrise glow behind the countdown */
+.countdown-sunrise {
+  background:
+    radial-gradient(ellipse 55% 70% at 18% 55%, rgb(231 184 96 / 0.22), transparent 70%),
+    radial-gradient(ellipse 40% 55% at 30% 70%, rgb(227 157 151 / 0.14), transparent 70%),
+    linear-gradient(to bottom, var(--paper), #fbf6ee 50%, var(--paper));
+}
+/* Footprints walk across, one step after another, on a loop */
+.trail-step { opacity: 0.12; animation: step 3.84s ease-in-out infinite; }
+@keyframes step {
+  0%, 100% { opacity: 0.12; }
+  8%, 30% { opacity: 0.75; }
+  55% { opacity: 0.12; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roll-in { animation: none; }
+  .trail-step { animation: none; opacity: 0.4; }
+}
+
+/* Native select with a quiet chevron (registration form) */
+.select-chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2377706a' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 16px;
+}
+
+/* Registration success pass */
+.confetti {
+  position: absolute;
+  top: -12px;
+  width: 7px;
+  height: 12px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: confetti-fall 2.8s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+}
+@keyframes confetti-fall {
+  0% { opacity: 0; transform: translateY(0) rotate(0deg); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(520px) rotate(540deg); }
+}
+.pass-rise { animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.pass-stamp { animation: stamp 0.6s 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes stamp {
+  from { opacity: 0; transform: scale(1.8) rotate(-8deg); }
+}
+.success-pass { animation: pass-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes pass-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
+  .pass-rise, .pass-stamp, .success-pass { animation: none; }
+}

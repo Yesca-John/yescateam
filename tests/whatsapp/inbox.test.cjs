@@ -56,12 +56,18 @@ test('missing Dualhook key fails closed instead of falling back to the retained 
   await assert.rejects(dispatchWhatsApp({ to: '9123456789', type: 'text' }, { preview: 'x', source: 'admin' }), e => e.status === 503);
 });
 
-test('legacy OTP uses only Meta credentials and never enters the Dualhook inbox', async () => {
-  configure(); const db = new FakeDb();
+test('OTP is sent from the Dualhook number with the otp_auth template and never enters the inbox', async () => {
+  configure(); delete process.env.WHATSAPP_TEMPLATE_NAME; delete process.env.WHATSAPP_TEMPLATE_LANGUAGE;
+  const db = new FakeDb();
   global.fetch = async (url, init) => {
-    assert.equal(url, 'https://graph.facebook.com/v22.0/987654/messages');
-    assert.equal(init.headers.Authorization, 'Bearer META_TEST_ONLY');
-    assert.ok(init.body.includes('482763'));
+    assert.equal(url, 'https://api.dualhook.com/v25.0/123456/messages');
+    assert.equal(init.headers.Authorization, 'Bearer dh_live_TEST_ONLY');
+    const sent = JSON.parse(init.body);
+    assert.equal(sent.to, '919123456789');
+    assert.equal(sent.template.name, 'otp_auth');
+    assert.equal(sent.template.language.code, 'en_US');
+    assert.equal(sent.template.components[0].parameters[0].text, '482763');
+    assert.equal(sent.template.components[1].parameters[0].text, '482763');
     return Response.json({ messages: [{ id: 'wamid.otp' }] });
   };
   const { sendWhatsAppOTPWithTemplate } = loadTs('src/lib/whatsapp/send-otp.ts', firebaseMocks(db));
@@ -250,4 +256,25 @@ test('staff-management API cannot be used to grant inbox access without a super-
     assert.equal((await route[method](req)).status,401);
   }
   assert.equal(db.writes,0);
+});
+
+test('YC27 confirmation uses registeration_success2 on Dualhook and is sent only once', async () => {
+  configure(); const db = new FakeDb(); let calls = 0;
+  db.write('camps/YC27/payments/YC27_order1', { status: 'completed', registration_id: 'YC27-YESCA0042' });
+  db.write('camps/YC27/registrations/YC27-YESCA0042', { full_name: 'Sample Youth', member_id: 'YESCA0042', phone_number: '9123456789' });
+  global.fetch = async (url, init) => {
+    calls++;
+    assert.equal(url, 'https://api.dualhook.com/v25.0/123456/messages');
+    const sent = JSON.parse(init.body);
+    assert.equal(sent.to, '919123456789');
+    assert.equal(sent.template.name, 'registeration_success2');
+    assert.equal(sent.template.language.code, 'en');
+    assert.deepEqual(sent.template.components[0].parameters.map(p => p.text), ['Sample Youth', 'YESCA0042']);
+    return Response.json({ messages: [{ id: 'wamid.confirm' }] });
+  };
+  const { notifyYC27Confirmation } = loadTs('src/lib/whatsapp/yc27-confirmation.ts', firebaseMocks(db));
+  await Promise.all([notifyYC27Confirmation('YC27_order1'), notifyYC27Confirmation('YC27_order1')]);
+  await notifyYC27Confirmation('YC27_order1');
+  assert.equal(calls, 1);
+  assert.equal(db.data.get('camps/YC27/notifications/YC27-YESCA0042').status, 'sent');
 });

@@ -12,7 +12,9 @@ const nextConfig: NextConfig = {
         hostname: 'cdn.sanity.io',
       },
     ],
-    // Optimize image loading
+    // Kept from the old next.config.js, which overrode this file: images are
+    // served as-is (no Vercel image optimisation quota used).
+    unoptimized: true,
     deviceSizes: [640, 750, 828, 1080, 1200],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     formats: ['image/avif', 'image/webp'],
