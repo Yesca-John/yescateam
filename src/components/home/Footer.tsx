@@ -46,7 +46,7 @@ const Footer = () => {
                                 </Link>
                             </li>
                             <li>
-                                <Link href="/home#registration-section" className="text-[#FFD700] hover:text-[#FFA500] transition-colors duration-200">
+                                <Link href="/#registration" className="text-[#FFD700] hover:text-[#FFA500] transition-colors duration-200">
                                     Registration Pricing
                                 </Link>
                             </li>

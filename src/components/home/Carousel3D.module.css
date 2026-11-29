@@ -27,7 +27,7 @@
 .preserve3d {
   transform-style: preserve-3d;
   user-select: none;
-  touch-action: none;
+  touch-action: pan-y;
   transform: perspective(500px);
   -webkit-transform-style: preserve-3d;
   -moz-transform-style: preserve-3d;
@@ -139,7 +139,7 @@
 .dot {
   width: 12px;
   height: 12px;
-  background-color: hsl(var(--muted-foreground) / 0.3);
+  background-color: color-mix(in srgb, var(--ink, #8b1a1a) 22%, transparent);
   border-radius: 50%;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -148,12 +148,12 @@
 }
 
 .dot:hover {
-  background-color: hsl(var(--muted-foreground) / 0.5);
+  background-color: color-mix(in srgb, var(--ink, #8b1a1a) 45%, transparent);
   transform: scale(1.1);
 }
 
 .dot.active {
-  background-color: hsl(var(--primary));
+  background-color: var(--ink, #8b1a1a);
   transform: scale(1.2);
 }
 
@@ -248,4 +248,15 @@
     width: 120px;
     height: 170px;
   }
+}
+/* On small screens the cards are taller than their arm, so they overflow it.
+   Push the dots below the overflow so they don't sit on top of the photos. */
+@media (max-width: 768px) {
+  .navigation { margin-top: 64px; }
+}
+@media (max-width: 480px) {
+  .navigation { margin-top: 56px; }
+}
+@media (max-width: 360px) {
+  .navigation { margin-top: 50px; }
 }

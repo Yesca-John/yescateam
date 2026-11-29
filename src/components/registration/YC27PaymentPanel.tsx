@@ -1,8 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
+import {
+  CheckCircle2,
+  Clock3,
+  Loader2,
+  ShieldAlert,
+  ShieldCheck,
+  XCircle,
+} from 'lucide-react';
 import Link from 'next/link';
+import { YC27SuccessPass } from './YC27SuccessPass';
 import { formatRupees, YC27_CAMP } from '@/lib/camps/yc27';
 import type { YC27PaymentView } from '@/lib/registration/yc27-payment-types';
 
@@ -115,42 +123,92 @@ export function YC27PaymentPanel({
   const review = view?.status === 'review_required';
   const pending = view?.status === 'payment_pending';
   const failed = view?.payment_status === 'failed';
+  const tone = loading
+    ? 'neutral'
+    : confirmed
+      ? 'success'
+      : failed
+        ? 'failure'
+        : review || pending
+          ? 'pending'
+          : 'neutral';
+  const StatusIcon = loading
+    ? Loader2
+    : confirmed
+      ? CheckCircle2
+      : failed
+        ? XCircle
+        : review
+          ? ShieldAlert
+          : pending
+            ? Clock3
+            : ShieldCheck;
+  const toneCircle = {
+    neutral: 'bg-[var(--paper-deep)] text-[var(--ink)]',
+    success: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
+    pending: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200',
+    failure: 'bg-red-50 text-red-700 ring-1 ring-red-200',
+  }[tone];
+  const toneNote = {
+    neutral: 'bg-[var(--paper)] text-[var(--text)]',
+    success: 'border border-emerald-200 bg-emerald-50 text-emerald-800',
+    pending: 'border border-amber-200 bg-amber-50 text-amber-900',
+    failure: 'border border-red-200 bg-red-50 text-red-800',
+  }[tone];
   return (
-    <section className="mx-auto w-full max-w-2xl rounded-3xl border border-[#ead6ca] bg-white p-6 shadow-sm sm:p-10">
-      <div className="mb-6 flex items-center gap-3 text-[#8b1a1a]">
-        {confirmed ? (
-          <CheckCircle2 aria-hidden className="size-8" />
-        ) : (
-          <ShieldCheck aria-hidden className="size-8" />
-        )}
-        <span className="text-sm font-semibold tracking-widest">
-          YESCA · YC27
+    <div className="mx-auto w-full max-w-xl">
+    {confirmed && view && (
+      <YC27SuccessPass
+        fullName={view.full_name}
+        memberId={view.member_id}
+        registrationId={view.registration_id}
+        registrationType={view.registration_type}
+      />
+    )}
+    <section className={`card w-full p-6 text-[var(--text)] sm:p-9 ${confirmed ? 'mt-6' : ''}`}>
+      {confirmed ? (
+        <h2 className="font-display text-2xl text-[var(--text-strong)]">
+          Your receipt
+        </h2>
+      ) : (
+      <div className="flex flex-col items-start gap-5">
+        <span
+          className={`inline-flex size-14 shrink-0 items-center justify-center rounded-full ${toneCircle}`}
+        >
+          <StatusIcon
+            aria-hidden
+            className={`size-7 ${loading ? 'animate-spin motion-reduce:animate-none' : ''}`}
+          />
         </span>
+        <div>
+          <p className="eyebrow">YESCA · YC27</p>
+          <h1 className="mt-2 font-display text-[2rem] leading-[1.1] tracking-[-0.01em] text-[var(--text-strong)] sm:text-[2.5rem]">
+            {loading
+              ? 'Checking your registration'
+              : confirmed
+                ? 'You’re registered for YC27'
+                : review
+                  ? 'Our team will check your payment'
+                  : failed
+                    ? 'Payment was not completed'
+                    : pending
+                      ? 'Confirming your payment'
+                      : 'Your YC27 registration'}
+          </h1>
+          <p className="mt-3 text-sm leading-6 text-[var(--quiet)]">
+            {YC27_CAMP.dateLabel} · {YC27_CAMP.venue}, Kurnool
+          </p>
+        </div>
       </div>
-      <h1 className="text-3xl font-bold tracking-tight text-[#3d211a] sm:text-4xl">
-        {loading
-          ? 'Checking your registration'
-          : confirmed
-            ? 'You’re registered for YC27'
-            : review
-              ? 'Our team will check your payment'
-              : failed
-                ? 'Payment was not completed'
-                : pending
-                  ? 'Confirming your payment'
-                  : 'Your YC27 registration'}
-      </h1>
-      <p className="mt-3 text-sm leading-6 text-[#79584b]">
-        {YC27_CAMP.dateLabel} · {YC27_CAMP.venue}, Kurnool
-      </p>
+      )}
       {loading && (
         <p
           role="status"
-          className="mt-8 flex items-center gap-3 text-[#79584b]"
+          className="mt-8 flex items-center gap-3 text-sm text-[var(--quiet)]"
         >
           <Loader2
             aria-hidden
-            className="size-5 animate-spin motion-reduce:animate-none"
+            className="size-4 animate-spin motion-reduce:animate-none"
           />
           Loading your saved details…
         </p>
@@ -158,17 +216,20 @@ export function YC27PaymentPanel({
       {error && (
         <p
           role="alert"
-          className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-800"
+          className="mt-6 rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-sm leading-6 text-red-700"
         >
           {error}
         </p>
       )}
       {view && (
         <div className="mt-8 space-y-6">
-          <p className="break-words text-xl font-semibold text-[#3d211a]">
-            {view.full_name}
-          </p>
-          <dl className="space-y-3 rounded-2xl bg-[#fff8f3] p-5 text-sm text-[#3d211a]">
+          <div className={confirmed ? 'hidden' : ''}>
+            <p className="detail-label">Registered name</p>
+            <p className="mt-1 break-words text-xl font-medium text-[var(--text-strong)]">
+              {view.full_name}
+            </p>
+          </div>
+          <dl className="divide-y divide-[var(--line)] border-y border-[var(--line)] text-sm">
             <Row
               name="Registration"
               value={
@@ -186,6 +247,7 @@ export function YC27PaymentPanel({
             <Row
               name={confirmed ? 'Amount paid' : 'Total'}
               value={formatRupees(view.total_paise / 100)}
+              strong
             />
             {confirmed && (
               <>
@@ -197,10 +259,13 @@ export function YC27PaymentPanel({
               </>
             )}
             {view.order_id && (
-              <Row name="Payment reference" value={view.order_id} />
+              <Row name="Payment reference" value={view.order_id} mono />
             )}
           </dl>
-          <div aria-live="polite" className="text-sm leading-6 text-[#79584b]">
+          <div
+            aria-live="polite"
+            className={`rounded-2xl px-4 py-3.5 text-sm leading-6 ${toneNote}`}
+          >
             {confirmed ? (
               <p>
                 Your payment is verified and your place is confirmed. Keep your
@@ -241,13 +306,13 @@ export function YC27PaymentPanel({
             )}
           </div>
           {!confirmed && !review && (
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               {view.can_retry && view.checkout_open && (
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => void pay(view.draft_id)}
-                  className="min-h-12 rounded-full bg-[#8b1a1a] px-6 font-semibold text-white hover:bg-[#6d1717] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8b1a1a] disabled:opacity-60"
+                  className="btn-dark min-h-12 w-full justify-center disabled:pointer-events-none disabled:opacity-50 sm:w-auto"
                 >
                   {busy
                     ? 'Opening PhonePe…'
@@ -259,7 +324,7 @@ export function YC27PaymentPanel({
                   type="button"
                   disabled={busy}
                   onClick={() => openCheckout(view.redirect_url!)}
-                  className="min-h-12 rounded-full border border-[#8b1a1a] px-6 font-semibold text-[#8b1a1a] hover:bg-[#fff8f3] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8b1a1a]"
+                  className="btn-dark min-h-12 w-full justify-center disabled:pointer-events-none disabled:opacity-50 sm:w-auto"
                 >
                   Continue existing payment
                 </button>
@@ -268,7 +333,7 @@ export function YC27PaymentPanel({
                 type="button"
                 disabled={busy}
                 onClick={() => void refresh()}
-                className="min-h-12 rounded-full border border-[#ead6ca] px-6 font-semibold text-[#3d211a] hover:bg-[#fff8f3] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8b1a1a]"
+                className="btn-outline min-h-12 w-full justify-center disabled:pointer-events-none disabled:opacity-50 sm:w-auto"
               >
                 Check payment status
               </button>
@@ -280,35 +345,55 @@ export function YC27PaymentPanel({
         <button
           type="button"
           onClick={() => void refresh()}
-          className="mt-6 min-h-12 rounded-full border border-[#ead6ca] px-6 text-[#3d211a]"
+          className="btn-outline mt-6 min-h-12 w-full justify-center sm:w-auto"
         >
           Try again
         </button>
       )}
-      <div className="mt-8 border-t border-[#ead6ca] pt-6 text-sm leading-6 text-[#79584b]">
-        Need help?{' '}
-        <a
-          className="font-semibold text-[#8b1a1a] underline underline-offset-4"
-          href={`tel:${YC27_CAMP.contact.phones[0]}`}
-        >
-          {YC27_CAMP.contact.phoneLabels[0]}
-        </a>
-        <br />
-        <Link
-          className="mt-4 inline-block underline underline-offset-4"
-          href="/home"
-        >
+      <div className="mt-8 border-t border-[var(--line)] pt-6 text-sm leading-6 text-[var(--quiet)]">
+        <p>
+          Need help? Call{' '}
+          <a
+            className="font-medium text-[var(--ink)] underline decoration-[var(--ink)]/30 underline-offset-4 hover:decoration-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-strong)]"
+            href={`tel:${YC27_CAMP.contact.phones[0]}`}
+          >
+            {YC27_CAMP.contact.phoneLabels[0]}
+          </a>{' '}
+          or email{' '}
+          <a
+            className="break-all font-medium text-[var(--ink)] underline decoration-[var(--ink)]/30 underline-offset-4 hover:decoration-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-strong)]"
+            href={`mailto:${YC27_CAMP.contact.email}`}
+          >
+            {YC27_CAMP.contact.email}
+          </a>
+        </p>
+        <Link className="link-quiet mt-2" href="/">
           Back to camp
         </Link>
       </div>
     </section>
+    </div>
   );
 }
-function Row({ name, value }: { name: string; value: string }) {
+function Row({
+  name,
+  value,
+  strong = false,
+  mono = false,
+}: {
+  name: string;
+  value: string;
+  strong?: boolean;
+  mono?: boolean;
+}) {
   return (
-    <div className="flex flex-wrap justify-between gap-x-6 gap-y-1">
-      <dt>{name}</dt>
-      <dd className="min-w-0 max-w-full break-all font-semibold tabular-nums">
+    <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
+      <dt className="text-[var(--quiet)]">{name}</dt>
+      <dd
+        className={`min-w-0 max-w-full break-all tabular-nums text-[var(--text-strong)] ${
+          strong ? 'font-display text-lg' : 'font-medium'
+        } ${mono ? 'font-mono text-xs' : ''}`}
+      >
         {value}
       </dd>
     </div>

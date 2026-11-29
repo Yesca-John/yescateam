@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { adminDb } from '@/lib/firebase/admin';
+import { notifyYC27Confirmation } from '@/lib/whatsapp/yc27-confirmation';
 import { YC27_CAMP } from '@/lib/camps/yc27';
 import {
   contributionBreakdown,
@@ -670,6 +671,8 @@ export async function reconcileYC27Order(id: string) {
     const verified = await getYC27PhonePeStatus(order);
     await finalizeYC27Payment(id, verified);
     await ref.update({ check_lease_until: 0, last_checked_at: Date.now() });
+    // Sent at most once per registration; never throws.
+    await notifyYC27Confirmation(id);
     return true;
   } catch {
     await ref.update({ check_lease_until: 0, last_checked_at: Date.now() });

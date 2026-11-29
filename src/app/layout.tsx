@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import { YC27_CAMP } from "@/lib/camps/yc27";
-import { Geist, Geist_Mono, Pacifico } from "next/font/google";
+import {
+  Averia_Serif_Libre,
+  Geist,
+  Geist_Mono,
+  Inter,
+  Pacifico,
+  Tiro_Telugu,
+} from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/providers/ThemeProvider";
 import { Navbar } from "@/components/Navbar";
@@ -14,6 +21,26 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+// Public site type: Averia Serif Libre (soft, hand-made serif for headings),
+// Inter (text), Tiro Telugu (Telugu, drawn to sit beside Latin serifs).
+const averia = Averia_Serif_Libre({
+  variable: "--font-averia",
+  subsets: ["latin"],
+  weight: ["300", "400", "700"],
+  style: ["normal", "italic"],
+});
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+});
+
+const tiroTelugu = Tiro_Telugu({
+  variable: "--font-tiro",
+  subsets: ["telugu"],
+  weight: "400",
 });
 
 const pacifico = Pacifico({
@@ -47,11 +74,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-
-      </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${pacifico.variable} font-[DIN_Pro,Arial,sans-serif] antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${pacifico.variable} ${averia.variable} ${inter.variable} ${tiroTelugu.variable} font-[DIN_Pro,Arial,sans-serif] antialiased`}
       >
         <ThemeProvider 
           attribute="class"
